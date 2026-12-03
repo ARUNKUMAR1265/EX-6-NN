@@ -1,16 +1,16 @@
-<H3>Name : Arunkumar S</H3>
-<H3>REGISTER NO. :  21222420024</H3>
+<H3>ENTER YOUR NAME Arunkumar S</H3>
+<H3>ENTER YOUR REGISTER NO.212224230024 </H3>
 <H3>EX. NO.6</H3>
-<H3>DATE:03/12/26</H3>
-<H1 ALIGN =CENTER>Heart attack prediction using MLP</H1>
-<H3>Aim:</H3>  To construct a  Multi-Layer Perceptron to predict heart attack using Python
+<H3>DATE: 03/12/2026</H3>
+<H1 ALIGN =CENTER>Diabetes prediction using MLP</H1>
+<H3>Aim:</H3>  To construct a  Multi-Layer Perceptron to predict diabetes using Python
 <H3>Algorithm:</H3>
 Step 1:Import the required libraries: numpy, pandas, MLPClassifier, train_test_split, StandardScaler, accuracy_score, and matplotlib.pyplot.<BR>
-Step 2:Load the heart disease dataset from a file using pd.read_csv().<BR>
-Step 3:Separate the features and labels from the dataset using data.iloc values for features (X) and data.iloc[:, -1].values for labels (y).<BR>
+Step 2:Load the Diabetes  disease dataset from a file using pd.read_csv().<BR>
+Step 3:Separate the features and labels from the dataset using data. iloc values for features (X) and data.iloc[:, -1].values for labels (y).<BR>
 Step 4:Split the dataset into training and testing sets using train_test_split().<BR>
 Step 5:Normalize the feature data using StandardScaler() to scale the features to have zero mean and unit variance.<BR>
-Step 6:Create an MLPClassifier model with desired architecture and hyperparameters, such as hidden_layer_sizes, max_iter, and random_state.<BR>
+Step 6:Create an MLPClassifier model with the desired architecture and hyperparameters, such as hidden_layer_sizes, max_iter, and random_state.<BR>
 Step 7:Train the MLP model on the training data using mlp.fit(X_train, y_train). The model adjusts its weights and biases iteratively to minimize the training loss.<BR>
 Step 8:Make predictions on the testing set using mlp.predict(X_test).<BR>
 Step 9:Evaluate the model's accuracy by comparing the predicted labels (y_pred) with the actual labels (y_test) using accuracy_score().<BR>
@@ -18,146 +18,58 @@ Step 10:Print the accuracy of the model.<BR>
 Step 11:Plot the error convergence during training using plt.plot() and plt.show().<BR>
 <H3>Program: </H3>
 
-```
+```python
 
-import pandas as pd
 import numpy as np
+import pandas as pd
+from sklearn.neural_network import MLPClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
 import matplotlib.pyplot as plt
 
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler, LabelEncoder, OneHotEncoder
-from sklearn.compose import ColumnTransformer
-from sklearn.pipeline import Pipeline
-from sklearn.neural_network import MLPClassifier
-from sklearn.metrics import accuracy_score
-from sklearn.metrics import classification_report
-from sklearn.metrics import confusion_matrix
-from sklearn.metrics import ConfusionMatrixDisplay
+diabetes_data = pd.read_csv('/content/diabetes_prediction_dataset.csv')
 
-# 1. Load dataset
-data = pd.read_csv("liver_disease_mlp_multiclass.csv")
+diabetes_data = pd.get_dummies(diabetes_data, columns=['gender', 'smoking_history'], drop_first=True)
 
-# 2. Remove Patient ID
-data = data.drop("Patient_ID", axis=1)
+X = diabetes_data.drop('diabetes', axis=1)
+y = diabetes_data['diabetes']
 
-# 3. Separate input and output
-X = data.drop("Liver_Risk_Category", axis=1)
-y = data["Liver_Risk_Category"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 
-# 4. Encode target labels
-le = LabelEncoder()
-y = le.fit_transform(y)
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
 
-# 5. Identify categorical columns
-categorical = ["Gender", "Alcohol_Use", "Diabetes"]
+mlp = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=500, random_state=42)
+training_loss = mlp.fit(X_train_scaled, y_train).loss_curve_
 
-numerical = [
-    col for col in X.columns
-    if col not in categorical
-]
+y_pred = mlp.predict(X_test_scaled)
+accuracy = accuracy_score(y_test, y_pred)
+conf_matrix = confusion_matrix(y_test, y_pred)
+classification_rep = classification_report(y_test, y_pred)
 
-# 6. Preprocessing
-preprocessor = ColumnTransformer([
-    ("num", StandardScaler(), numerical),
-    ("cat", OneHotEncoder(handle_unknown="ignore"),
-     categorical)
-])
-
-# 7. Split dataset
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y,
-    test_size=0.2,
-    random_state=42,
-    stratify=y
-)
-
-# 8. Create MLP model
-model = Pipeline([
-    ("preprocessing", preprocessor),
-
-    ("mlp", MLPClassifier(
-        hidden_layer_sizes=(64, 32),
-        activation="relu",
-        solver="adam",
-        learning_rate_init=0.001,
-        max_iter=1500,
-        early_stopping=False,
-        random_state=42
-    ))
-])
-
-# 9. Train model
-model.fit(X_train, y_train)
-
-# 10. Prediction
-y_pred = model.predict(X_test)
-
-# 11. Accuracy
-print("MLP Accuracy:",
-      accuracy_score(y_test, y_pred) * 100, "%")
-
-# 12. Classification report
+print("=== MLP Classifier Performance on Diabetes Dataset ===")
+print(f"Accuracy: {accuracy * 100:.2f}%")
+print("\nConfusion Matrix:")
+print(conf_matrix)
 print("\nClassification Report:")
+print(classification_rep)
 
-print(classification_report(
-    y_test,
-    y_pred,
-    labels=np.arange(len(le.classes_)),
-    target_names=le.classes_,
-    zero_division=0
-))
-
-# 13. Confusion Matrix
-cm = confusion_matrix(
-    y_test,
-    y_pred,
-    labels=np.arange(len(le.classes_))
-)
-
-disp = ConfusionMatrixDisplay(
-    confusion_matrix=cm,
-    display_labels=le.classes_
-)
-
-disp.plot(cmap="Blues", xticks_rotation=45)
-plt.title("Liver Disease Prediction Using MLP")
+plt.figure(figsize=(8, 5))
+plt.plot(training_loss, color='blue', linewidth=2)
+plt.title('MLP Training Loss Convergence (Diabetes Dataset)')
+plt.xlabel('Iterations')
+plt.ylabel('Training Loss')
+plt.grid(True, linestyle='--', alpha=0.7)
 plt.show()
-
-# 14. Loss Curve
-mlp = model.named_steps["mlp"]
-
-plt.plot(mlp.loss_curve_)
-plt.title("MLP Training Loss")
-plt.xlabel("Iterations")
-plt.ylabel("Loss")
-plt.show()
-
-# 15. Sample prediction
-new_patient = pd.DataFrame([{
-    "Age": 45,
-    "Gender": "Male",
-    "BMI": 27.5,
-    "ALT": 45,
-    "AST": 38,
-    "Bilirubin": 0.8,
-    "Albumin": 4.0,
-    "Platelet_Count": 230,
-    "Alkaline_Phosphatase": 100,
-    "Alcohol_Use": "Occasional",
-    "Diabetes": "No"
-}])
-
-prediction = model.predict(new_patient)
-
-print("\nPredicted Liver Risk:",
-      le.inverse_transform(prediction)[0])
-
 ```
 
 <H3>Output:</H3>
 
-<img width="774" height="611" alt="image" src="https://github.com/user-attachments/assets/699a36f1-5031-4a23-951d-35c9369bf407" />
+<img width="636" height="304" alt="image" src="https://github.com/user-attachments/assets/6da27a1b-dc4e-4313-a53a-d7c86c938f78" />
 
+<img width="700" height="470" alt="download" src="https://github.com/user-attachments/assets/0ef76415-5af0-4684-b090-5ad868a5c555" />
 
 <H3>Results:</H3>
-Thus, an ANN with MLP is constructed and trained to predict the heart attack using python.
+Thus, an ANN with an MLP is constructed and trained to predict diabetes  using Python.
